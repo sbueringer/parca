@@ -1,0 +1,63 @@
+object_storage:
+  bucket:
+    config:
+      directory: ./tmp
+    type: FILESYSTEM
+
+scrape_configs:
+# Prepare with:
+# *Deploy RBAC*
+# TOKEN=$(kubectl create token default)
+# echo $TOKEN > /tmp/parca-token
+# k -n capi-system port-forward deployments/capi-controller-manager 18443:8443
+- authorization:
+    credentials_file: /tmp/parca-token
+    type: Bearer
+  tls_config:
+    insecure_skip_verify: true
+  job_name: test
+  scheme: https
+  static_configs:
+    - targets:
+      - localhost:18443
+
+#- authorization:
+#    credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+#    type: Bearer
+#  job_name: capi-providers
+#  kubernetes_sd_configs:
+#  - role: pod
+#  relabel_configs:
+#  - action: keep
+#    regex: true
+#    source_labels:
+#    - __meta_kubernetes_pod_labelpresent_cluster_x_k8s_io_provider
+#  - action: replace
+#    regex: (.+)
+#    source_labels:
+#    - __meta_kubernetes_pod_annotation_parca_dev_path
+#    target_label: __metrics_path__
+#  - action: replace
+#    regex: ([^:]+)(?::\d+)?;(\d+)
+#    replacement: $1:$2
+#    source_labels:
+#    - __address__
+#    - __meta_kubernetes_pod_annotation_parca_dev_port
+#    target_label: __address__
+#  - action: replace
+#    source_labels:
+#    - __meta_kubernetes_pod_label_cluster_x_k8s_io_provider
+#    target_label: provider
+#  - action: replace
+#    source_labels:
+#    - __meta_kubernetes_namespace
+#    target_label: namespace
+#  - action: replace
+#    source_labels:
+#    - __meta_kubernetes_pod_name
+#    target_label: pod
+#  scheme: https
+#  scrape_interval: 1m
+#  tls_config:
+#    ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+#    insecure_skip_verify: true
